@@ -330,21 +330,12 @@ const Visualisation = () => {
                 dataKey="size"
                 nameKey="name"
                 stroke="hsl(var(--background))"
-                content={({ x, y, width, height, name, value }: any) => {
-                  if (width < 40 || height < 30) return null;
-                  return (
-                    <g>
-                      <rect x={x} y={y} width={width} height={height} fill={treemapData.find(d => d.name === name)?.fill || COLORS[0]} rx={4} />
-                      <text x={x + width / 2} y={y + height / 2 - 6} textAnchor="middle" fill="hsl(var(--primary-foreground))" fontSize={11} fontWeight={600}>
-                        {String(name).slice(0, 12)}
-                      </text>
-                      <text x={x + width / 2} y={y + height / 2 + 10} textAnchor="middle" fill="hsl(var(--primary-foreground))" fontSize={9} opacity={0.8}>
-                        {Number(value).toLocaleString()}
-                      </text>
-                    </g>
-                  );
-                }}
-              />
+              >
+                {treemapData.map((entry, i) => (
+                  <Cell key={i} fill={entry.fill} />
+                ))}
+                <Tooltip contentStyle={tooltipStyle} />
+              </Treemap>
             </ResponsiveContainer>
           </ChartWrapper>
         )}
