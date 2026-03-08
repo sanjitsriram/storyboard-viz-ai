@@ -75,7 +75,7 @@ const Settings = () => {
       {/* Profile */}
       <Card>
         <CardHeader>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
             <Avatar className="h-16 w-16">
               <AvatarFallback className="bg-primary text-primary-foreground text-lg font-display">
                 {initials}
