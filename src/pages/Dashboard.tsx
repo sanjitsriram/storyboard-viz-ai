@@ -1,14 +1,15 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useData } from "@/contexts/DataContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardFilters, FilterValues, applyFilters } from "@/components/DashboardFilters";
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area,
 } from "recharts";
-import { TrendingUp, Hash, Layers, Calendar } from "lucide-react";
+import { TrendingUp, Hash, Layers, Calendar, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 const COLORS = [
   "hsl(213, 94%, 58%)",
   "hsl(142, 72%, 42%)",
