@@ -61,25 +61,25 @@ const Visualisation = () => {
   }
 
   return (
-    <div className="p-6 space-y-4 animate-fade-in">
+    <div className="p-3 sm:p-6 space-y-4 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-display font-bold text-foreground">Data Analysis</h1>
-        <p className="text-sm text-muted-foreground">{currentDataset.name} · {parsedRows.length} rows · {columns.length} columns</p>
+        <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">Data Analysis</h1>
+        <p className="text-xs sm:text-sm text-muted-foreground truncate">{currentDataset.name} · {parsedRows.length} rows · {columns.length} columns</p>
       </div>
 
       <Tabs defaultValue="charts" className="w-full">
-        <TabsList className="mb-4">
-          <TabsTrigger value="charts" className="gap-1.5">
-            <BarChart3 className="h-3.5 w-3.5" /> Charts
+        <TabsList className="mb-4 w-full sm:w-auto flex overflow-x-auto">
+          <TabsTrigger value="charts" className="gap-1 sm:gap-1.5 text-xs sm:text-sm flex-1 sm:flex-none">
+            <BarChart3 className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> Charts
           </TabsTrigger>
-          <TabsTrigger value="profiling" className="gap-1.5">
-            <FileSearch className="h-3.5 w-3.5" /> Profiling
+          <TabsTrigger value="profiling" className="gap-1 sm:gap-1.5 text-xs sm:text-sm flex-1 sm:flex-none">
+            <FileSearch className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> Profiling
           </TabsTrigger>
-          <TabsTrigger value="pivot" className="gap-1.5">
-            <TableProperties className="h-3.5 w-3.5" /> Pivot Table
+          <TabsTrigger value="pivot" className="gap-1 sm:gap-1.5 text-xs sm:text-sm flex-1 sm:flex-none">
+            <TableProperties className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> Pivot
           </TabsTrigger>
-          <TabsTrigger value="ai" className="gap-1.5">
-            <Sparkles className="h-3.5 w-3.5" /> AI Insights
+          <TabsTrigger value="ai" className="gap-1 sm:gap-1.5 text-xs sm:text-sm flex-1 sm:flex-none">
+            <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> AI
           </TabsTrigger>
         </TabsList>
 

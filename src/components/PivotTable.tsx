@@ -94,38 +94,38 @@ const PivotTable = ({ rows, columns }: Props) => {
   return (
     <div className="space-y-4">
       {/* Controls */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5">
           <span className="text-xs text-muted-foreground font-medium">Rows:</span>
           <Select value={rowField} onValueChange={setRowField}>
-            <SelectTrigger className="w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {categoricalCols.map((c) => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground font-medium">Columns:</span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs text-muted-foreground font-medium">Cols:</span>
           <Select value={colField} onValueChange={setColField}>
-            <SelectTrigger className="w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {categoricalCols.map((c) => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <span className="text-xs text-muted-foreground font-medium">Values:</span>
           <Select value={valueField} onValueChange={setValueField}>
-            <SelectTrigger className="w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {numericCols.map((c) => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <span className="text-xs text-muted-foreground font-medium">Agg:</span>
           <Select value={aggFn} onValueChange={(v) => setAggFn(v as AggFn)}>
-            <SelectTrigger className="w-[100px] h-8 text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[100px] h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {(["sum", "count", "avg", "min", "max"] as AggFn[]).map((fn) => (
                 <SelectItem key={fn} value={fn}>{fn.toUpperCase()}</SelectItem>

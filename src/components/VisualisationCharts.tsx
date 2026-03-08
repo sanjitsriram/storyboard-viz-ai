@@ -161,10 +161,10 @@ const VisualisationCharts = () => {
   return (
     <div className="space-y-4">
       {/* Controls */}
-      <div className="flex items-center gap-3 flex-wrap">
+      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
         {numericCols.length > 0 && (
           <Select value={activeNumeric} onValueChange={setSelectedNumeric}>
-            <SelectTrigger className="w-[180px] h-9 text-xs"><SelectValue placeholder="Numeric column" /></SelectTrigger>
+            <SelectTrigger className="w-[140px] sm:w-[180px] h-8 sm:h-9 text-xs"><SelectValue placeholder="Numeric column" /></SelectTrigger>
             <SelectContent>
               {numericCols.map((c) => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
             </SelectContent>
@@ -172,7 +172,7 @@ const VisualisationCharts = () => {
         )}
         {categoricalCols.length > 0 && (
           <Select value={activeCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-[180px] h-9 text-xs"><SelectValue placeholder="Category column" /></SelectTrigger>
+            <SelectTrigger className="w-[140px] sm:w-[180px] h-8 sm:h-9 text-xs"><SelectValue placeholder="Category column" /></SelectTrigger>
             <SelectContent>
               {categoricalCols.map((c) => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
             </SelectContent>
@@ -182,7 +182,7 @@ const VisualisationCharts = () => {
 
       {/* Stats row */}
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3">
           {[
             { label: "Min", value: stats.min },
             { label: "Max", value: stats.max },
@@ -203,7 +203,7 @@ const VisualisationCharts = () => {
       )}
 
       {/* Charts grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6">
         {barData.length > 0 && (
           <ChartWrapper index={0} title={`${activeNumeric} by ${activeCategory}`} icon={<BarChart3 className="h-4 w-4 text-primary" />}>
             <ResponsiveContainer width="100%" height={chartHeight(0)}>

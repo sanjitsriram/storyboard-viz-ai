@@ -111,12 +111,12 @@ ${sampleRows}`;
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <Textarea
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="E.g., What are the top performing categories? Are there any seasonal patterns?"
-              className="min-h-[60px] resize-none"
+              placeholder="E.g., What are the top performing categories?"
+              className="min-h-[60px] sm:min-h-[60px] resize-none flex-1"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
@@ -124,7 +124,7 @@ ${sampleRows}`;
                 }
               }}
             />
-            <Button onClick={handleSubmit} disabled={loading || !query.trim()} size="icon" className="h-auto">
+            <Button onClick={handleSubmit} disabled={loading || !query.trim()} size="icon" className="h-10 w-10 sm:h-auto sm:w-auto self-end sm:self-stretch">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
           </div>
