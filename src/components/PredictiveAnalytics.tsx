@@ -71,7 +71,7 @@ const PredictiveAnalytics = () => {
         label: `+${i}`,
         actual: NaN,
         trend: slope * (lastX + i) + intercept,
-        type: "forecast" as const,
+        type: "forecast" as string,
       });
     }
 
