@@ -201,6 +201,11 @@ const Upload = () => {
               </CardContent>
             </Card>
           )}
+
+          {/* Quick Insight Charts */}
+          {previewRows.length > 0 && previewColumns.length > 0 && (
+            <DataPreviewCharts rows={previewRows} columns={previewColumns} />
+          )}
         </div>
 
         {/* Recent datasets sidebar - 1/4 */}
