@@ -94,6 +94,9 @@ const Visualisation = () => {
           <TabsTrigger value="predict" className="gap-1 text-xs flex-1 sm:flex-none">
             <Brain className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> <span className="hidden xs:inline">Predict</span>
           </TabsTrigger>
+          <TabsTrigger value="merge" className="gap-1 text-xs flex-1 sm:flex-none">
+            <Merge className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> <span className="hidden xs:inline">Merge</span>
+          </TabsTrigger>
           <TabsTrigger value="ai" className="gap-1 text-xs flex-1 sm:flex-none">
             <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> <span className="hidden xs:inline">AI</span>
           </TabsTrigger>
