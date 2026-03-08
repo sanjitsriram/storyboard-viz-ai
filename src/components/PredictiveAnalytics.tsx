@@ -60,7 +60,7 @@ const PredictiveAnalytics = () => {
       label: dateCol ? String(parsedRows[v.x]?.[dateCol] ?? i) : String(v.x),
       actual: v.y,
       trend: slope * v.x + intercept,
-      type: "historical" as const,
+      type: "historical" as string,
     }));
 
     // Forecast 10 periods
