@@ -203,7 +203,7 @@ const VisualisationCharts = () => {
       )}
 
       {/* Charts grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6">
         {barData.length > 0 && (
           <ChartWrapper index={0} title={`${activeNumeric} by ${activeCategory}`} icon={<BarChart3 className="h-4 w-4 text-primary" />}>
             <ResponsiveContainer width="100%" height={chartHeight(0)}>

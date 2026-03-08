@@ -124,7 +124,7 @@ ${sampleRows}`;
                 }
               }}
             />
-            <Button onClick={handleSubmit} disabled={loading || !query.trim()} size="icon" className="h-auto">
+            <Button onClick={handleSubmit} disabled={loading || !query.trim()} size="icon" className="h-10 w-10 sm:h-auto sm:w-auto self-end sm:self-stretch">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
           </div>
