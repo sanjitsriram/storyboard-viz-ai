@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useNavigate } from "react-router-dom";
-import { Layers, BarChart3, TableProperties, Sparkles, FileSearch, Loader2, Search, Grid3X3, Calculator, Brain } from "lucide-react";
+import { Layers, BarChart3, TableProperties, Sparkles, FileSearch, Loader2, Search, Grid3X3, Calculator, Brain, Merge } from "lucide-react";
 import { useEffect } from "react";
 import DataProfiling from "@/components/DataProfiling";
 import PivotTable from "@/components/PivotTable";
@@ -14,6 +14,7 @@ import DataExplorer from "@/components/DataExplorer";
 import CorrelationMatrix from "@/components/CorrelationMatrix";
 import DataTransform from "@/components/DataTransform";
 import PredictiveAnalytics from "@/components/PredictiveAnalytics";
+import DataMerge from "@/components/DataMerge";
 
 interface ColumnMeta { name: string; type: string; }
 
@@ -93,6 +94,9 @@ const Visualisation = () => {
           <TabsTrigger value="predict" className="gap-1 text-xs flex-1 sm:flex-none">
             <Brain className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> <span className="hidden xs:inline">Predict</span>
           </TabsTrigger>
+          <TabsTrigger value="merge" className="gap-1 text-xs flex-1 sm:flex-none">
+            <Merge className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> <span className="hidden xs:inline">Merge</span>
+          </TabsTrigger>
           <TabsTrigger value="ai" className="gap-1 text-xs flex-1 sm:flex-none">
             <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> <span className="hidden xs:inline">AI</span>
           </TabsTrigger>
@@ -105,6 +109,7 @@ const Visualisation = () => {
         <TabsContent value="profiling"><DataProfiling rows={parsedRows} columns={columns} /></TabsContent>
         <TabsContent value="pivot"><PivotTable rows={parsedRows} columns={columns} /></TabsContent>
         <TabsContent value="predict"><PredictiveAnalytics /></TabsContent>
+        <TabsContent value="merge"><DataMerge /></TabsContent>
         <TabsContent value="ai"><AiInsights /></TabsContent>
       </Tabs>
     </div>
