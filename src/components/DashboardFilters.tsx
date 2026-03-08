@@ -54,7 +54,7 @@ export function DashboardFilters({
           value={(filters[col.name] as string) || "all"}
           onValueChange={(v) => setFilters({ ...filters, [col.name]: v === "all" ? undefined : v })}
         >
-          <SelectTrigger className="w-[160px] h-8 text-xs">
+          <SelectTrigger className="w-[120px] sm:w-[160px] h-8 text-xs">
             <SelectValue placeholder={col.name} />
           </SelectTrigger>
           <SelectContent>

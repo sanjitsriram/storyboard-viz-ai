@@ -90,7 +90,7 @@ const CollaborationPage = () => {
         </CardHeader>
         <CardContent>
           {currentDataset ? (
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
               <Input
                 placeholder="Enter email address..."
                 value={email}

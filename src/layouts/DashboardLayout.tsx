@@ -36,7 +36,7 @@ const DashboardLayout = () => {
                 className="gap-2"
               >
                 <Sparkles className="h-4 w-4" />
-                AI Advisor
+                <span className="hidden sm:inline">AI Advisor</span>
               </Button>
             </div>
           </header>
