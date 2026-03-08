@@ -159,8 +159,41 @@ const DataProfiling = ({ rows, columns }: Props) => {
         </Card>
       </div>
 
-      {/* Column Profiles */}
-      <Card>
+      {/* Column Profiles - Card list on mobile, table on desktop */}
+      <div className="block sm:hidden space-y-3">
+        {profiles.map((p) => (
+          <Card key={p.name}>
+            <CardContent className="p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-sm text-foreground">{p.name}</span>
+                <Badge variant="secondary" className="text-xs">{p.type}</Badge>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div><span className="text-muted-foreground">Non-Null:</span> {p.nonNullCount}/{p.totalCount}</div>
+                <div><span className="text-muted-foreground">Unique:</span> {p.uniqueCount} ({p.uniquePercent.toFixed(0)}%)</div>
+              </div>
+              {p.type === "number" && p.mean != null && (
+                <div className="text-xs text-muted-foreground">
+                  μ={p.mean.toFixed(2)} σ={p.stdDev?.toFixed(2)} [{p.min?.toFixed(1)} – {p.max?.toFixed(1)}]
+                </div>
+              )}
+              {p.distribution && p.distribution.length > 0 && (
+                <ResponsiveContainer width="100%" height={36}>
+                  <BarChart data={p.distribution}>
+                    <Bar dataKey="value" radius={[2, 2, 0, 0]}>
+                      {p.distribution.map((_, i) => (
+                        <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="hidden sm:block">
         <CardHeader>
           <CardTitle className="text-sm font-display">Column Profiles</CardTitle>
         </CardHeader>
