@@ -25,9 +25,30 @@ interface ColumnMeta {
 }
 
 const Dashboard = () => {
-  const { currentDataset, parsedRows } = useData();
+  const { currentDataset, parsedRows, setCurrentDataset, setParsedRows } = useData();
+  const { user } = useAuth();
   const [filters, setFilters] = useState<FilterValues>({});
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Auto-load most recent dataset if none is selected
+  useEffect(() => {
+    if (currentDataset || !user) return;
+    setLoading(true);
+    supabase
+      .from("datasets")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .then(({ data }) => {
+        if (data && data[0]) {
+          setCurrentDataset(data[0]);
+          setParsedRows((data[0].parsed_data as Record<string, unknown>[]) || []);
+        }
+        setLoading(false);
+      });
+  }, [currentDataset, user, setCurrentDataset, setParsedRows]);
 
   const columns = (currentDataset?.columns as unknown as ColumnMeta[]) || [];
   const filteredRows = useMemo(() => applyFilters(parsedRows, filters), [parsedRows, filters]);
