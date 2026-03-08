@@ -161,10 +161,10 @@ const VisualisationCharts = () => {
   return (
     <div className="space-y-4">
       {/* Controls */}
-      <div className="flex items-center gap-3 flex-wrap">
+      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
         {numericCols.length > 0 && (
           <Select value={activeNumeric} onValueChange={setSelectedNumeric}>
-            <SelectTrigger className="w-[180px] h-9 text-xs"><SelectValue placeholder="Numeric column" /></SelectTrigger>
+            <SelectTrigger className="w-[140px] sm:w-[180px] h-8 sm:h-9 text-xs"><SelectValue placeholder="Numeric column" /></SelectTrigger>
             <SelectContent>
               {numericCols.map((c) => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
             </SelectContent>
@@ -172,7 +172,7 @@ const VisualisationCharts = () => {
         )}
         {categoricalCols.length > 0 && (
           <Select value={activeCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-[180px] h-9 text-xs"><SelectValue placeholder="Category column" /></SelectTrigger>
+            <SelectTrigger className="w-[140px] sm:w-[180px] h-8 sm:h-9 text-xs"><SelectValue placeholder="Category column" /></SelectTrigger>
             <SelectContent>
               {categoricalCols.map((c) => <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>)}
             </SelectContent>
