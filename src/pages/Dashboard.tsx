@@ -110,6 +110,15 @@ const Dashboard = () => {
     }));
   }, [filteredRows, dateCols, numericCols]);
 
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full gap-4 text-muted-foreground">
+        <Loader2 className="h-10 w-10 animate-spin" />
+        <p>Loading your dataset...</p>
+      </div>
+    );
+  }
+
   if (!currentDataset) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4 text-muted-foreground">
