@@ -28,7 +28,7 @@ const Dashboard = () => {
   const [filters, setFilters] = useState<FilterValues>({});
   const navigate = useNavigate();
 
-  const columns = (currentDataset?.columns as ColumnMeta[]) || [];
+  const columns = (currentDataset?.columns as unknown as ColumnMeta[]) || [];
   const filteredRows = useMemo(() => applyFilters(parsedRows, filters), [parsedRows, filters]);
 
   const numericCols = columns.filter((c) => c.type === "number");

@@ -25,7 +25,7 @@ export function DashboardFilters({
   setFilters: (f: FilterValues) => void;
 }) {
   const { currentDataset, parsedRows } = useData();
-  const columns = (currentDataset?.columns as ColumnMeta[]) || [];
+  const columns = (currentDataset?.columns as unknown as ColumnMeta[]) || [];
 
   const categoricalCols = columns.filter((c) => c.type === "string");
   const dateCols = columns.filter((c) => c.type === "date");

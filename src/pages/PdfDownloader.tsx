@@ -27,7 +27,7 @@ const PdfDownloader = () => {
     setDownloading(true);
 
     const doc = new jsPDF();
-    const columns = (currentDataset.columns as ColumnMeta[]) || [];
+    const columns = (currentDataset.columns as unknown as ColumnMeta[]) || [];
 
     // Title
     doc.setFontSize(20);

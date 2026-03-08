@@ -25,7 +25,7 @@ const Visualisation = () => {
   const { currentDataset, parsedRows } = useData();
   const navigate = useNavigate();
 
-  const columns = (currentDataset?.columns as ColumnMeta[]) || [];
+  const columns = (currentDataset?.columns as unknown as ColumnMeta[]) || [];
   const numericCols = columns.filter((c) => c.type === "number");
   const categoricalCols = columns.filter((c) => c.type === "string");
   const dateCols = columns.filter((c) => c.type === "date");
