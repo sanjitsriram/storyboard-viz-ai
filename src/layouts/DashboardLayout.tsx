@@ -18,7 +18,7 @@ const DashboardLayout = () => {
 
         <div className="flex-1 flex flex-col">
           {/* Top bar */}
-          <header className="h-12 flex items-center justify-between border-b border-border px-4">
+          <header className="h-12 flex items-center justify-between border-b border-border px-2 sm:px-4">
             <SidebarTrigger className="ml-0" />
             <div className="flex items-center gap-2">
               <Button
@@ -36,7 +36,7 @@ const DashboardLayout = () => {
                 className="gap-2"
               >
                 <Sparkles className="h-4 w-4" />
-                AI Advisor
+                <span className="hidden sm:inline">AI Advisor</span>
               </Button>
             </div>
           </header>

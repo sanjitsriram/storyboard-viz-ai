@@ -44,9 +44,9 @@ export function DashboardFilters({
   const hasFilters = Object.values(filters).some((v) => v != null);
 
   return (
-    <div className="flex items-center gap-3 flex-wrap p-4 bg-card rounded-lg border border-border">
-      <Filter className="h-4 w-4 text-muted-foreground" />
-      <span className="text-sm font-medium text-muted-foreground">Filters:</span>
+    <div className="flex items-center gap-2 sm:gap-3 flex-wrap p-3 sm:p-4 bg-card rounded-lg border border-border">
+      <Filter className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+      <span className="text-xs sm:text-sm font-medium text-muted-foreground">Filters:</span>
 
       {categoricalCols.slice(0, 4).map((col) => (
         <Select
@@ -54,7 +54,7 @@ export function DashboardFilters({
           value={(filters[col.name] as string) || "all"}
           onValueChange={(v) => setFilters({ ...filters, [col.name]: v === "all" ? undefined : v })}
         >
-          <SelectTrigger className="w-[160px] h-8 text-xs">
+          <SelectTrigger className="w-[120px] sm:w-[160px] h-8 text-xs">
             <SelectValue placeholder={col.name} />
           </SelectTrigger>
           <SelectContent>

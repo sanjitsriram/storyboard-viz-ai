@@ -69,17 +69,17 @@ const ReadmeGenerator = () => {
   }
 
   return (
-    <div className="p-6 space-y-4 animate-fade-in h-full flex flex-col">
-      <div className="flex items-center justify-between">
+    <div className="p-3 sm:p-6 space-y-3 sm:space-y-4 animate-fade-in h-full flex flex-col">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-display font-bold flex items-center gap-2">
-            <FileText className="h-6 w-6" /> ReadMe Notes
+          <h1 className="text-xl sm:text-2xl font-display font-bold flex items-center gap-2">
+            <FileText className="h-5 w-5 sm:h-6 sm:w-6" /> ReadMe Notes
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Write notes and observations about "{currentDataset.name}"
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Write notes about "{currentDataset.name}"
           </p>
         </div>
-        <Button onClick={save} disabled={saving} variant="outline" className="gap-2">
+        <Button onClick={save} disabled={saving} variant="outline" size="sm" className="gap-2">
           <Save className="h-4 w-4" />
           {saving ? "Saving..." : "Save"}
         </Button>

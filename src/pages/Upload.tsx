@@ -130,24 +130,24 @@ const Upload = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b border-border px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
-            <BarChart3 className="h-5 w-5 text-primary-foreground" />
+      <header className="border-b border-border px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-primary flex items-center justify-center">
+            <BarChart3 className="h-4 w-4 sm:h-5 sm:w-5 text-primary-foreground" />
           </div>
-          <h1 className="text-xl font-display font-bold text-foreground">DataVision</h1>
+          <h1 className="text-lg sm:text-xl font-display font-bold text-foreground">DataVision</h1>
         </div>
         {previewRows.length > 0 && (
-          <Button onClick={goToDashboard}>Go to Dashboard →</Button>
+          <Button onClick={goToDashboard} size="sm" className="text-xs sm:text-sm">Go to Dashboard →</Button>
         )}
       </header>
 
-      <div className="flex flex-1 h-[calc(100vh-65px)]">
-        {/* Main upload area - 3/4 */}
-        <div className="flex-1 p-6 overflow-auto" style={{ flex: 3 }}>
+      <div className="flex flex-col lg:flex-row flex-1 h-[calc(100vh-57px)] sm:h-[calc(100vh-65px)]">
+        {/* Main upload area */}
+        <div className="flex-1 p-3 sm:p-6 overflow-auto lg:flex-[3]">
           {/* Drop zone */}
           <div
-            className={`border-2 border-dashed rounded-xl p-12 text-center transition-colors cursor-pointer ${
+            className={`border-2 border-dashed rounded-xl p-6 sm:p-12 text-center transition-colors cursor-pointer ${
               dragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
             }`}
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -162,27 +162,27 @@ const Upload = () => {
               className="hidden"
               onChange={handleFileSelect}
             />
-            <UploadIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-xl font-display font-semibold text-foreground mb-2">
+            <UploadIcon className="h-8 w-8 sm:h-12 sm:w-12 text-muted-foreground mx-auto mb-3 sm:mb-4" />
+            <h2 className="text-base sm:text-xl font-display font-semibold text-foreground mb-1 sm:mb-2">
               {uploading ? "Processing..." : "Drop your data file here"}
             </h2>
-            <p className="text-muted-foreground">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Supports CSV, Excel (.xlsx, .xls), and JSON files
             </p>
           </div>
 
           {/* Data preview */}
           {previewRows.length > 0 && (
-            <Card className="mt-6">
-              <CardHeader>
-                <CardTitle className="text-lg font-display">Data Preview (first 20 rows)</CardTitle>
+            <Card className="mt-4 sm:mt-6">
+              <CardHeader className="p-3 sm:p-6">
+                <CardTitle className="text-sm sm:text-lg font-display">Data Preview (first 20 rows)</CardTitle>
               </CardHeader>
-              <CardContent className="overflow-auto max-h-[400px]">
+              <CardContent className="overflow-auto max-h-[300px] sm:max-h-[400px] p-0 sm:p-6 sm:pt-0">
                 <Table>
                   <TableHeader>
                     <TableRow>
                       {previewCols.map((col) => (
-                        <TableHead key={col}>{col}</TableHead>
+                        <TableHead key={col} className="text-xs whitespace-nowrap">{col}</TableHead>
                       ))}
                     </TableRow>
                   </TableHeader>
@@ -190,7 +190,7 @@ const Upload = () => {
                     {previewRows.map((row, i) => (
                       <TableRow key={i}>
                         {previewCols.map((col) => (
-                          <TableCell key={col} className="max-w-[200px] truncate">
+                          <TableCell key={col} className="max-w-[120px] sm:max-w-[200px] truncate text-xs">
                             {String(row[col] ?? "")}
                           </TableCell>
                         ))}
@@ -208,23 +208,23 @@ const Upload = () => {
           )}
         </div>
 
-        {/* Recent datasets sidebar - 1/4 */}
-        <aside className="border-l border-border p-6 overflow-auto" style={{ flex: 1 }}>
-          <h3 className="text-lg font-display font-semibold text-foreground mb-4 flex items-center gap-2">
-            <Clock className="h-5 w-5" /> Recent Datasets
+        {/* Recent datasets sidebar - collapses below on mobile */}
+        <aside className="border-t lg:border-t-0 lg:border-l border-border p-3 sm:p-6 overflow-auto lg:flex-[1]">
+          <h3 className="text-sm sm:text-lg font-display font-semibold text-foreground mb-3 sm:mb-4 flex items-center gap-2">
+            <Clock className="h-4 w-4 sm:h-5 sm:w-5" /> Recent Datasets
           </h3>
           {recentDatasets.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No datasets yet. Upload your first file!</p>
+            <p className="text-muted-foreground text-xs sm:text-sm">No datasets yet. Upload your first file!</p>
           ) : (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 sm:gap-3">
               {recentDatasets.map((ds) => (
                 <Card key={ds.id} className="cursor-pointer hover:border-primary/50 transition-colors group">
-                  <CardContent className="p-4">
+                  <CardContent className="p-3 sm:p-4">
                     <div className="flex items-start justify-between">
-                      <div onClick={() => openDataset(ds)} className="flex-1">
+                      <div onClick={() => openDataset(ds)} className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <FileSpreadsheet className="h-4 w-4 text-primary" />
-                          <span className="font-medium text-sm truncate">{ds.name}</span>
+                          <FileSpreadsheet className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary flex-shrink-0" />
+                          <span className="font-medium text-xs sm:text-sm truncate">{ds.name}</span>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
                           {ds.row_count} rows · {ds.column_count} cols
@@ -237,7 +237,7 @@ const Upload = () => {
                         onClick={(e) => { e.stopPropagation(); deleteDataset(ds.id); }}
                         className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </button>
                     </div>
                   </CardContent>

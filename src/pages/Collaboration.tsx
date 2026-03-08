@@ -76,9 +76,9 @@ const CollaborationPage = () => {
   };
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in">
-      <h1 className="text-2xl font-display font-bold flex items-center gap-2">
-        <Users className="h-6 w-6" /> Collaboration
+    <div className="p-3 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in">
+      <h1 className="text-xl sm:text-2xl font-display font-bold flex items-center gap-2">
+        <Users className="h-5 w-5 sm:h-6 sm:w-6" /> Collaboration
       </h1>
 
       {/* Send invite */}
@@ -90,7 +90,7 @@ const CollaborationPage = () => {
         </CardHeader>
         <CardContent>
           {currentDataset ? (
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
               <Input
                 placeholder="Enter email address..."
                 value={email}

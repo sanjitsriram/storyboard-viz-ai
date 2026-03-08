@@ -69,14 +69,14 @@ const Settings = () => {
   const initials = displayName ? displayName.slice(0, 2).toUpperCase() : (user?.email?.slice(0, 2).toUpperCase() || "U");
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in max-w-3xl">
-      <h1 className="text-2xl font-display font-bold">Settings</h1>
+    <div className="p-3 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in max-w-3xl">
+      <h1 className="text-xl sm:text-2xl font-display font-bold">Settings</h1>
 
       {/* Profile */}
       <Card>
         <CardHeader>
-          <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16">
+          <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+            <Avatar className="h-12 w-12 sm:h-16 sm:w-16">
               <AvatarFallback className="bg-primary text-primary-foreground text-lg font-display">
                 {initials}
               </AvatarFallback>
@@ -172,7 +172,7 @@ const Settings = () => {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label>Change Password</Label>
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <Input
                 type="password"
                 placeholder="New password"

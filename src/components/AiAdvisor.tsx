@@ -58,7 +58,7 @@ export function AiAdvisor({ open, onClose }: { open: boolean; onClose: () => voi
   if (!open) return null;
 
   return (
-    <div className="w-80 border-l border-border bg-card flex flex-col h-full animate-slide-in-right">
+    <div className="w-full sm:w-80 fixed inset-0 sm:static sm:inset-auto border-l border-border bg-card flex flex-col h-full animate-slide-in-right z-50">
       {/* Header */}
       <div className="p-4 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2">
