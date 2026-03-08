@@ -1,14 +1,15 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useData } from "@/contexts/DataContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardFilters, FilterValues, applyFilters } from "@/components/DashboardFilters";
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area,
 } from "recharts";
-import { TrendingUp, Hash, Layers, Calendar } from "lucide-react";
+import { TrendingUp, Hash, Layers, Calendar, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 const COLORS = [
   "hsl(213, 94%, 58%)",
   "hsl(142, 72%, 42%)",
@@ -24,9 +25,30 @@ interface ColumnMeta {
 }
 
 const Dashboard = () => {
-  const { currentDataset, parsedRows } = useData();
+  const { currentDataset, parsedRows, setCurrentDataset, setParsedRows } = useData();
+  const { user } = useAuth();
   const [filters, setFilters] = useState<FilterValues>({});
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Auto-load most recent dataset if none is selected
+  useEffect(() => {
+    if (currentDataset || !user) return;
+    setLoading(true);
+    supabase
+      .from("datasets")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .then(({ data }) => {
+        if (data && data[0]) {
+          setCurrentDataset(data[0]);
+          setParsedRows((data[0].parsed_data as Record<string, unknown>[]) || []);
+        }
+        setLoading(false);
+      });
+  }, [currentDataset, user, setCurrentDataset, setParsedRows]);
 
   const columns = (currentDataset?.columns as unknown as ColumnMeta[]) || [];
   const filteredRows = useMemo(() => applyFilters(parsedRows, filters), [parsedRows, filters]);
@@ -87,6 +109,15 @@ const Dashboard = () => {
       value: Number(r[numericCols[0].name] || 0),
     }));
   }, [filteredRows, dateCols, numericCols]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full gap-4 text-muted-foreground">
+        <Loader2 className="h-10 w-10 animate-spin" />
+        <p>Loading your dataset...</p>
+      </div>
+    );
+  }
 
   if (!currentDataset) {
     return (
