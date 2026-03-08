@@ -14,6 +14,7 @@ import DataExplorer from "@/components/DataExplorer";
 import CorrelationMatrix from "@/components/CorrelationMatrix";
 import DataTransform from "@/components/DataTransform";
 import PredictiveAnalytics from "@/components/PredictiveAnalytics";
+import DataMerge from "@/components/DataMerge";
 
 interface ColumnMeta { name: string; type: string; }
 
