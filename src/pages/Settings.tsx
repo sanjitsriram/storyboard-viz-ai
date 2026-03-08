@@ -69,7 +69,7 @@ const Settings = () => {
   const initials = displayName ? displayName.slice(0, 2).toUpperCase() : (user?.email?.slice(0, 2).toUpperCase() || "U");
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in max-w-3xl">
+    <div className="p-3 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in max-w-3xl">
       <h1 className="text-2xl font-display font-bold">Settings</h1>
 
       {/* Profile */}
