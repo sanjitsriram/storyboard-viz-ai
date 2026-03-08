@@ -109,6 +109,7 @@ const Visualisation = () => {
         <TabsContent value="profiling"><DataProfiling rows={parsedRows} columns={columns} /></TabsContent>
         <TabsContent value="pivot"><PivotTable rows={parsedRows} columns={columns} /></TabsContent>
         <TabsContent value="predict"><PredictiveAnalytics /></TabsContent>
+        <TabsContent value="merge"><DataMerge /></TabsContent>
         <TabsContent value="ai"><AiInsights /></TabsContent>
       </Tabs>
     </div>
