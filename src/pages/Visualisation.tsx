@@ -1,101 +1,144 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useData } from "@/contexts/DataContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import {
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
   ScatterChart, Scatter, AreaChart, Area, RadarChart, PolarGrid,
-  PolarAngleAxis, PolarRadiusAxis, Radar,
+  PolarAngleAxis, PolarRadiusAxis, Radar, Treemap,
 } from "recharts";
 import { useNavigate } from "react-router-dom";
-import { Layers } from "lucide-react";
+import { Layers, BarChart3, PieChart as PieIcon, TrendingUp, Crosshair, Activity, TreePine, Maximize2, Minimize2 } from "lucide-react";
 
 const COLORS = [
-  "hsl(213, 94%, 58%)",
-  "hsl(142, 72%, 42%)",
-  "hsl(44, 100%, 55%)",
-  "hsl(280, 68%, 60%)",
-  "hsl(0, 62%, 45%)",
-  "hsl(173, 80%, 40%)",
+  "hsl(var(--chart-1))",
+  "hsl(var(--chart-2))",
+  "hsl(var(--chart-3))",
+  "hsl(var(--chart-4))",
+  "hsl(var(--chart-5))",
+  "hsl(var(--chart-6))",
 ];
 
 interface ColumnMeta { name: string; type: string; }
 
+const tooltipStyle = {
+  background: "hsl(var(--card))",
+  border: "1px solid hsl(var(--border))",
+  borderRadius: "8px",
+  fontSize: 12,
+  color: "hsl(var(--foreground))",
+};
+
 const Visualisation = () => {
   const { currentDataset, parsedRows } = useData();
   const navigate = useNavigate();
+  const [expandedChart, setExpandedChart] = useState<number | null>(null);
+  const [selectedNumeric, setSelectedNumeric] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
 
   const columns = (currentDataset?.columns as unknown as ColumnMeta[]) || [];
   const numericCols = columns.filter((c) => c.type === "number");
   const categoricalCols = columns.filter((c) => c.type === "string");
   const dateCols = columns.filter((c) => c.type === "date");
 
-  const charts = useMemo(() => {
-    const result: { title: string; type: string; data: any[]; xKey?: string; yKey?: string }[] = [];
+  // Set defaults
+  const activeNumeric = selectedNumeric || numericCols[0]?.name || "";
+  const activeCategory = selectedCategory || categoricalCols[0]?.name || "";
 
-    // Bar charts for each numeric vs first categorical
-    if (categoricalCols[0]) {
-      numericCols.forEach((nc) => {
-        const groups: Record<string, number> = {};
-        parsedRows.forEach((r) => {
-          const key = String(r[categoricalCols[0].name] ?? "Other");
-          groups[key] = (groups[key] || 0) + Number(r[nc.name] || 0);
-        });
-        result.push({
-          title: `${nc.name} by ${categoricalCols[0].name}`,
-          type: "bar",
-          data: Object.entries(groups).slice(0, 12).map(([name, value]) => ({ name, value })),
-        });
-      });
-    }
+  // ── Chart data generators ──────────────────────────────────────────
 
-    // Pie for each categorical
-    categoricalCols.slice(0, 3).forEach((cc) => {
-      const groups: Record<string, number> = {};
-      parsedRows.forEach((r) => {
-        const k = String(r[cc.name] ?? "Other");
-        groups[k] = (groups[k] || 0) + 1;
-      });
-      result.push({
-        title: `${cc.name} Distribution`,
-        type: "pie",
-        data: Object.entries(groups).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, value]) => ({ name, value })),
-      });
+  const barData = useMemo(() => {
+    if (!activeCategory || !activeNumeric) return [];
+    const groups: Record<string, number> = {};
+    parsedRows.forEach((r) => {
+      const key = String(r[activeCategory] ?? "Other");
+      groups[key] = (groups[key] || 0) + Number(r[activeNumeric] || 0);
     });
+    return Object.entries(groups)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 15)
+      .map(([name, value]) => ({ name, value }));
+  }, [parsedRows, activeNumeric, activeCategory]);
 
-    // Line charts for date cols
-    dateCols.forEach((dc) => {
-      numericCols.slice(0, 2).forEach((nc) => {
-        const sorted = [...parsedRows].sort(
-          (a, b) => new Date(String(a[dc.name])).getTime() - new Date(String(b[dc.name])).getTime()
-        );
-        result.push({
-          title: `${nc.name} over ${dc.name}`,
-          type: "line",
-          data: sorted.slice(0, 100).map((r) => ({
-            date: new Date(String(r[dc.name])).toLocaleDateString(),
-            value: Number(r[nc.name] || 0),
-          })),
-        });
-      });
+  const pieData = useMemo(() => {
+    if (!activeCategory) return [];
+    const groups: Record<string, number> = {};
+    parsedRows.forEach((r) => {
+      const k = String(r[activeCategory] ?? "Other");
+      groups[k] = (groups[k] || 0) + 1;
     });
+    return Object.entries(groups)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([name, value]) => ({ name, value }));
+  }, [parsedRows, activeCategory]);
 
-    // Scatter for pairs of numeric
-    if (numericCols.length >= 2) {
-      result.push({
-        title: `${numericCols[0].name} vs ${numericCols[1].name}`,
-        type: "scatter",
-        data: parsedRows.slice(0, 200).map((r) => ({
-          x: Number(r[numericCols[0].name] || 0),
-          y: Number(r[numericCols[1].name] || 0),
-        })),
-        xKey: numericCols[0].name,
-        yKey: numericCols[1].name,
+  const areaData = useMemo(() => {
+    if (!dateCols[0] || !activeNumeric) return [];
+    const sorted = [...parsedRows].sort(
+      (a, b) => new Date(String(a[dateCols[0].name])).getTime() - new Date(String(b[dateCols[0].name])).getTime()
+    );
+    return sorted.slice(0, 150).map((r) => ({
+      date: new Date(String(r[dateCols[0].name])).toLocaleDateString(),
+      value: Number(r[activeNumeric] || 0),
+    }));
+  }, [parsedRows, dateCols, activeNumeric]);
+
+  const scatterData = useMemo(() => {
+    if (numericCols.length < 2) return [];
+    const xCol = numericCols[0].name;
+    const yCol = numericCols[1].name;
+    return parsedRows.slice(0, 300).map((r) => ({
+      x: Number(r[xCol] || 0),
+      y: Number(r[yCol] || 0),
+    }));
+  }, [parsedRows, numericCols]);
+
+  const radarData = useMemo(() => {
+    if (numericCols.length < 3 || !activeCategory) return [];
+    const categories = [...new Set(parsedRows.map((r) => String(r[activeCategory])))].slice(0, 6);
+    return numericCols.slice(0, 6).map((col) => {
+      const entry: Record<string, unknown> = { metric: col.name };
+      categories.forEach((cat) => {
+        const vals = parsedRows.filter((r) => String(r[activeCategory]) === cat).map((r) => Number(r[col.name] || 0));
+        entry[cat] = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
       });
-    }
+      return entry;
+    });
+  }, [parsedRows, numericCols, activeCategory]);
 
-    return result;
-  }, [parsedRows, columns]);
+  const treemapData = useMemo(() => {
+    if (!activeCategory || !activeNumeric) return [];
+    const groups: Record<string, number> = {};
+    parsedRows.forEach((r) => {
+      const key = String(r[activeCategory] ?? "Other");
+      groups[key] = (groups[key] || 0) + Number(r[activeNumeric] || 0);
+    });
+    return Object.entries(groups)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 20)
+      .map(([name, size], i) => ({ name, size, fill: COLORS[i % COLORS.length] }));
+  }, [parsedRows, activeNumeric, activeCategory]);
+
+  // ── Stats summary ──────────────────────────────────────────────────
+
+  const stats = useMemo(() => {
+    if (!activeNumeric) return null;
+    const vals = parsedRows.map((r) => Number(r[activeNumeric])).filter((n) => !isNaN(n));
+    if (!vals.length) return null;
+    const sorted = [...vals].sort((a, b) => a - b);
+    return {
+      min: sorted[0],
+      max: sorted[sorted.length - 1],
+      avg: vals.reduce((a, b) => a + b, 0) / vals.length,
+      median: sorted[Math.floor(sorted.length / 2)],
+      count: vals.length,
+    };
+  }, [parsedRows, activeNumeric]);
 
   if (!currentDataset) {
     return (
@@ -107,57 +150,195 @@ const Visualisation = () => {
     );
   }
 
+  const chartHeight = (idx: number) => expandedChart === idx ? 480 : 300;
+
+  const ChartWrapper = ({ index, title, icon, children }: { index: number; title: string; icon: React.ReactNode; children: React.ReactNode }) => (
+    <Card className={expandedChart === index ? "lg:col-span-2" : ""}>
+      <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <CardTitle className="text-sm font-display flex items-center gap-2">
+          {icon} {title}
+        </CardTitle>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          onClick={() => setExpandedChart(expandedChart === index ? null : index)}
+        >
+          {expandedChart === index ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+        </Button>
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+
+  const radarCategories = radarData.length > 0
+    ? Object.keys(radarData[0]).filter((k) => k !== "metric")
+    : [];
+
   return (
     <div className="p-6 space-y-6 animate-fade-in">
-      <h1 className="text-2xl font-display font-bold">All Visualisations</h1>
-      <p className="text-sm text-muted-foreground">{charts.length} charts generated from your data</p>
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-display font-bold text-foreground">Visualisations</h1>
+          <p className="text-sm text-muted-foreground">{currentDataset.name} · {parsedRows.length} rows</p>
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          {numericCols.length > 0 && (
+            <Select value={activeNumeric} onValueChange={setSelectedNumeric}>
+              <SelectTrigger className="w-[180px] h-9 text-xs">
+                <SelectValue placeholder="Numeric column" />
+              </SelectTrigger>
+              <SelectContent>
+                {numericCols.map((c) => (
+                  <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          {categoricalCols.length > 0 && (
+            <Select value={activeCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-[180px] h-9 text-xs">
+                <SelectValue placeholder="Category column" />
+              </SelectTrigger>
+              <SelectContent>
+                {categoricalCols.map((c) => (
+                  <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
+      </div>
 
+      {/* Stats row */}
+      {stats && (
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {[
+            { label: "Min", value: stats.min },
+            { label: "Max", value: stats.max },
+            { label: "Average", value: stats.avg },
+            { label: "Median", value: stats.median },
+            { label: "Count", value: stats.count },
+          ].map((s) => (
+            <Card key={s.label}>
+              <CardContent className="p-3 text-center">
+                <p className="text-xs text-muted-foreground">{s.label}</p>
+                <p className="text-lg font-display font-bold text-foreground">
+                  {s.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Charts grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {charts.map((chart, i) => (
-          <Card key={i}>
-            <CardHeader>
-              <CardTitle className="text-sm font-display">{chart.title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={280}>
-                {chart.type === "bar" ? (
-                  <BarChart data={chart.data}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-                    <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-                    <Tooltip />
-                    <Bar dataKey="value" fill={COLORS[i % COLORS.length]} radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                ) : chart.type === "pie" ? (
-                  <PieChart>
-                    <Pie data={chart.data} cx="50%" cy="50%" outerRadius={90} dataKey="value" label>
-                      {chart.data.map((_, j) => (
-                        <Cell key={j} fill={COLORS[j % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                ) : chart.type === "scatter" ? (
-                  <ScatterChart>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="x" name={chart.xKey} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-                    <YAxis dataKey="y" name={chart.yKey} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-                    <Tooltip />
-                    <Scatter data={chart.data} fill={COLORS[i % COLORS.length]} />
-                  </ScatterChart>
-                ) : (
-                  <AreaChart data={chart.data}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-                    <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-                    <Tooltip />
-                    <Area type="monotone" dataKey="value" stroke={COLORS[i % COLORS.length]} fill={COLORS[i % COLORS.length]} fillOpacity={0.15} />
-                  </AreaChart>
-                )}
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        ))}
+        {barData.length > 0 && (
+          <ChartWrapper index={0} title={`${activeNumeric} by ${activeCategory}`} icon={<BarChart3 className="h-4 w-4 text-primary" />}>
+            <ResponsiveContainer width="100%" height={chartHeight(0)}>
+              <BarChart data={barData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} angle={-25} textAnchor="end" height={60} />
+                <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                  {barData.map((_, i) => (
+                    <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartWrapper>
+        )}
+
+        {pieData.length > 0 && (
+          <ChartWrapper index={1} title={`${activeCategory} Distribution`} icon={<PieIcon className="h-4 w-4 text-chart-3" />}>
+            <ResponsiveContainer width="100%" height={chartHeight(1)}>
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={expandedChart === 1 ? 150 : 100}
+                  innerRadius={expandedChart === 1 ? 60 : 40}
+                  dataKey="value"
+                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                >
+                  {pieData.map((_, j) => (
+                    <Cell key={j} fill={COLORS[j % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip contentStyle={tooltipStyle} />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </ChartWrapper>
+        )}
+
+        {areaData.length > 0 && (
+          <ChartWrapper index={2} title={`${activeNumeric} over Time`} icon={<TrendingUp className="h-4 w-4 text-chart-2" />}>
+            <ResponsiveContainer width="100%" height={chartHeight(2)}>
+              <AreaChart data={areaData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
+                <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Area type="monotone" dataKey="value" stroke="hsl(var(--chart-2))" fill="hsl(var(--chart-2))" fillOpacity={0.15} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartWrapper>
+        )}
+
+        {scatterData.length > 0 && (
+          <ChartWrapper index={3} title={`${numericCols[0]?.name} vs ${numericCols[1]?.name}`} icon={<Crosshair className="h-4 w-4 text-chart-4" />}>
+            <ResponsiveContainer width="100%" height={chartHeight(3)}>
+              <ScatterChart>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="x" name={numericCols[0]?.name} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
+                <YAxis dataKey="y" name={numericCols[1]?.name} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Scatter data={scatterData} fill="hsl(var(--chart-4))" />
+              </ScatterChart>
+            </ResponsiveContainer>
+          </ChartWrapper>
+        )}
+
+        {radarData.length > 0 && radarCategories.length > 0 && (
+          <ChartWrapper index={4} title="Multi-Metric Radar" icon={<Activity className="h-4 w-4 text-chart-5" />}>
+            <ResponsiveContainer width="100%" height={chartHeight(4)}>
+              <RadarChart data={radarData}>
+                <PolarGrid stroke="hsl(var(--border))" />
+                <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
+                <PolarRadiusAxis tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }} />
+                {radarCategories.slice(0, 4).map((cat, i) => (
+                  <Radar key={cat} name={cat} dataKey={cat} stroke={COLORS[i]} fill={COLORS[i]} fillOpacity={0.15} />
+                ))}
+                <Legend />
+                <Tooltip contentStyle={tooltipStyle} />
+              </RadarChart>
+            </ResponsiveContainer>
+          </ChartWrapper>
+        )}
+
+        {treemapData.length > 0 && (
+          <ChartWrapper index={5} title={`${activeNumeric} Treemap by ${activeCategory}`} icon={<TreePine className="h-4 w-4 text-chart-6" />}>
+            <ResponsiveContainer width="100%" height={chartHeight(5)}>
+              <Treemap
+                data={treemapData}
+                dataKey="size"
+                nameKey="name"
+                stroke="hsl(var(--background))"
+              >
+                {treemapData.map((entry, i) => (
+                  <Cell key={i} fill={entry.fill} />
+                ))}
+                <Tooltip contentStyle={tooltipStyle} />
+              </Treemap>
+            </ResponsiveContainer>
+          </ChartWrapper>
+        )}
       </div>
     </div>
   );

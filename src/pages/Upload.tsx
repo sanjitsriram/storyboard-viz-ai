@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/DataContext";
-import { parseFile, generateSummary } from "@/lib/parseFile";
+import { parseFile, generateSummary, ParseResult } from "@/lib/parseFile";
+import DataPreviewCharts from "@/components/DataPreviewCharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -21,6 +22,7 @@ const Upload = () => {
   const [uploading, setUploading] = useState(false);
   const [previewRows, setPreviewRows] = useState<Record<string, unknown>[]>([]);
   const [previewCols, setPreviewCols] = useState<string[]>([]);
+  const [previewColumns, setPreviewColumns] = useState<ParseResult["columns"]>([]);
   const [recentDatasets, setRecentDatasets] = useState<Dataset[]>([]);
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -60,6 +62,7 @@ const Upload = () => {
 
         setPreviewRows(result.rows.slice(0, 20));
         setPreviewCols(result.columns.map((c) => c.name));
+        setPreviewColumns(result.columns);
 
         // Upload file to storage
         const filePath = `${user.id}/${Date.now()}_${file.name}`;
@@ -197,6 +200,11 @@ const Upload = () => {
                 </Table>
               </CardContent>
             </Card>
+          )}
+
+          {/* Quick Insight Charts */}
+          {previewRows.length > 0 && previewColumns.length > 0 && (
+            <DataPreviewCharts rows={previewRows} columns={previewColumns} />
           )}
         </div>
 
