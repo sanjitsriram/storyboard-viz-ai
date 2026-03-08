@@ -133,11 +133,11 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in">
+    <div className="p-3 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-display font-bold text-foreground">{currentDataset.name}</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground truncate">{currentDataset.name}</h1>
+        <p className="text-xs sm:text-sm text-muted-foreground">
           {currentDataset.row_count} rows · {currentDataset.column_count} columns
         </p>
       </div>
@@ -146,22 +146,22 @@ const Dashboard = () => {
       <DashboardFilters filters={filters} setFilters={setFilters} />
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
         {kpis.map((kpi, i) => (
           <Card key={kpi.name}>
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs text-muted-foreground uppercase tracking-wider">{kpi.name}</span>
+            <CardContent className="p-3 sm:p-5">
+              <div className="flex items-center justify-between mb-1 sm:mb-2">
+                <span className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider truncate">{kpi.name}</span>
                 {i % 2 === 0 ? (
-                  <TrendingUp className="h-4 w-4 text-success" />
+                  <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-success flex-shrink-0" />
                 ) : (
-                  <Hash className="h-4 w-4 text-primary" />
+                  <Hash className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary flex-shrink-0" />
                 )}
               </div>
-              <p className="text-2xl font-display font-bold">
+              <p className="text-lg sm:text-2xl font-display font-bold">
                 {kpi.sum.toLocaleString(undefined, { maximumFractionDigits: 1 })}
               </p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1">
                 Avg: {kpi.avg.toLocaleString(undefined, { maximumFractionDigits: 2 })} · Count: {kpi.count}
               </p>
             </CardContent>
