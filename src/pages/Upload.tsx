@@ -62,6 +62,7 @@ const Upload = () => {
 
         setPreviewRows(result.rows.slice(0, 20));
         setPreviewCols(result.columns.map((c) => c.name));
+        setPreviewColumns(result.columns);
 
         // Upload file to storage
         const filePath = `${user.id}/${Date.now()}_${file.name}`;
