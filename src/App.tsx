@@ -28,7 +28,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function AuthRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="dark min-h-screen bg-background flex items-center justify-center text-foreground">Loading...</div>;
+  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center text-foreground">Loading...</div>;
   if (user) return <Navigate to="/upload" replace />;
   return <>{children}</>;
 }

@@ -4,21 +4,31 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { AiAdvisor } from "@/components/AiAdvisor";
 import { Button } from "@/components/ui/button";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Sun, Moon } from "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
 
 const DashboardLayout = () => {
   const [aiOpen, setAiOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="dark">
-      <SidebarProvider>
-        <div className="min-h-screen flex w-full">
-          <AppSidebar />
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full">
+        <AppSidebar />
 
-          <div className="flex-1 flex flex-col">
-            {/* Top bar */}
-            <header className="h-12 flex items-center justify-between border-b border-border px-4">
-              <SidebarTrigger className="ml-0" />
+        <div className="flex-1 flex flex-col">
+          {/* Top bar */}
+          <header className="h-12 flex items-center justify-between border-b border-border px-4">
+            <SidebarTrigger className="ml-0" />
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleTheme}
+                className="h-8 w-8"
+              >
+                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </Button>
               <Button
                 variant={aiOpen ? "default" : "outline"}
                 size="sm"
@@ -28,19 +38,19 @@ const DashboardLayout = () => {
                 <Sparkles className="h-4 w-4" />
                 AI Advisor
               </Button>
-            </header>
-
-            {/* Content + AI panel */}
-            <div className="flex flex-1 overflow-hidden">
-              <main className="flex-1 overflow-auto">
-                <Outlet />
-              </main>
-              <AiAdvisor open={aiOpen} onClose={() => setAiOpen(false)} />
             </div>
+          </header>
+
+          {/* Content + AI panel */}
+          <div className="flex flex-1 overflow-hidden">
+            <main className="flex-1 overflow-auto">
+              <Outlet />
+            </main>
+            <AiAdvisor open={aiOpen} onClose={() => setAiOpen(false)} />
           </div>
         </div>
-      </SidebarProvider>
-    </div>
+      </div>
+    </SidebarProvider>
   );
 };
 
