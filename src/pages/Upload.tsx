@@ -22,6 +22,7 @@ const Upload = () => {
   const [uploading, setUploading] = useState(false);
   const [previewRows, setPreviewRows] = useState<Record<string, unknown>[]>([]);
   const [previewCols, setPreviewCols] = useState<string[]>([]);
+  const [previewColumns, setPreviewColumns] = useState<ParseResult["columns"]>([]);
   const [recentDatasets, setRecentDatasets] = useState<Dataset[]>([]);
   const { toast } = useToast();
   const navigate = useNavigate();
