@@ -182,7 +182,7 @@ const VisualisationCharts = () => {
 
       {/* Stats row */}
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3">
           {[
             { label: "Min", value: stats.min },
             { label: "Max", value: stats.max },
