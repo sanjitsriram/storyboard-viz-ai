@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useNavigate } from "react-router-dom";
-import { Layers, BarChart3, TableProperties, Sparkles, FileSearch, Loader2, Search, Grid3X3, Calculator, Brain } from "lucide-react";
+import { Layers, BarChart3, TableProperties, Sparkles, FileSearch, Loader2, Search, Grid3X3, Calculator, Brain, Merge } from "lucide-react";
 import { useEffect } from "react";
 import DataProfiling from "@/components/DataProfiling";
 import PivotTable from "@/components/PivotTable";
