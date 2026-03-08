@@ -76,7 +76,7 @@ const Settings = () => {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-            <Avatar className="h-16 w-16">
+            <Avatar className="h-12 w-12 sm:h-16 sm:w-16">
               <AvatarFallback className="bg-primary text-primary-foreground text-lg font-display">
                 {initials}
               </AvatarFallback>
