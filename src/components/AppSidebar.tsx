@@ -28,6 +28,7 @@ import {
 
 const navItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  { title: "Pro Dashboard", url: "/premium-dashboard", icon: Crown, premium: true },
   { title: "Visualisation", url: "/visualisation", icon: LineChart },
   { title: "ReadMe Generator", url: "/readme", icon: FileText },
   { title: "PDF Downloader", url: "/pdf", icon: Download },

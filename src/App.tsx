@@ -64,6 +64,7 @@ const App = () => (
                 }
               >
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/premium-dashboard" element={<PremiumDashboard />} />
                 <Route path="/visualisation" element={<Visualisation />} />
                 <Route path="/readme" element={<ReadmeGenerator />} />
                 <Route path="/pdf" element={<PdfDownloader />} />
