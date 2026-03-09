@@ -153,11 +153,18 @@ const Settings = () => {
                   : "Basic features. Upgrade for ReadMe PDF & more."}
               </p>
             </div>
-            {!isPremium && (
-              <Button variant="outline" className="gap-2">
-                <Crown className="h-4 w-4 text-accent" /> Upgrade
-              </Button>
-            )}
+            <Button
+              variant={isPremium ? "secondary" : "outline"}
+              className="gap-2"
+              onClick={async () => {
+                await supabase.rpc("toggle_premium" as any);
+                toast({ title: isPremium ? "Switched to Free" : "Premium activated!" });
+                window.location.reload();
+              }}
+            >
+              <Crown className="h-4 w-4 text-accent" />
+              {isPremium ? "Switch to Free" : "Activate Premium (Test)"}
+            </Button>
           </div>
         </CardContent>
       </Card>
