@@ -13,11 +13,9 @@ import Dashboard from "./pages/Dashboard";
 import Visualisation from "./pages/Visualisation";
 import ReadmeGenerator from "./pages/ReadmeGenerator";
 import PdfDownloader from "./pages/PdfDownloader";
-import PdfDownloader from "./pages/PdfDownloader";
 import PremiumDashboard from "./pages/PremiumDashboard";
 import Collaboration from "./pages/Collaboration";
 import Settings from "./pages/Settings";
-import NotFound from "./pages/NotFound";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
