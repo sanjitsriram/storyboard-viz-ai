@@ -100,6 +100,45 @@ export type Database = {
         }
         Relationships: []
       }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          payu_mihpayid: string | null
+          payu_txn_id: string | null
+          plan: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          payu_mihpayid?: string | null
+          payu_txn_id?: string | null
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          payu_mihpayid?: string | null
+          payu_txn_id?: string | null
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -169,21 +208,27 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          payment_status: string | null
           tier: Database["public"]["Enums"]["subscription_tier"]
+          trial_ends_at: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
+          payment_status?: string | null
           tier?: Database["public"]["Enums"]["subscription_tier"]
+          trial_ends_at?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
+          payment_status?: string | null
           tier?: Database["public"]["Enums"]["subscription_tier"]
+          trial_ends_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -194,6 +239,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_premium_payment: {
+        Args: { p_payment_id: string }
+        Returns: undefined
+      }
+      start_trial: { Args: never; Returns: undefined }
       toggle_premium: { Args: never; Returns: undefined }
     }
     Enums: {
