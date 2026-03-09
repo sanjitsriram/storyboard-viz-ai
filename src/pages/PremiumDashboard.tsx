@@ -6,26 +6,26 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, AreaChart, Area, Legend,
 } from "recharts";
 import {
-  DollarSign, Hash, TrendingUp, Activity, Layers, Crown, Lock, Loader2,
+  DollarSign, Hash, TrendingUp, Activity, Layers, Crown, Lock, Loader2, Timer,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { DashboardFilters, FilterValues, applyFilters } from "@/components/DashboardFilters";
+import { PaymentDialog } from "@/components/PaymentGateway";
 
 interface ColumnMeta { name: string; type: string; }
 
 const COLORS = [
-  "hsl(200, 80%, 50%)",   // teal-blue
-  "hsl(168, 70%, 45%)",   // seafoam
-  "hsl(30, 90%, 55%)",    // warm orange
-  "hsl(0, 70%, 55%)",     // coral red
-  "hsl(220, 80%, 55%)",   // royal blue
-  "hsl(280, 60%, 55%)",   // purple
+  "hsl(200, 80%, 50%)",
+  "hsl(168, 70%, 45%)",
+  "hsl(30, 90%, 55%)",
+  "hsl(0, 70%, 55%)",
+  "hsl(220, 80%, 55%)",
+  "hsl(280, 60%, 55%)",
 ];
 
 const KPI_ICONS = [DollarSign, Hash, Activity, TrendingUp];
@@ -53,11 +53,13 @@ const formatCompact = (n: number) => {
 const PremiumDashboard = () => {
   const { currentDataset, parsedRows, setCurrentDataset, setParsedRows } = useData();
   const { user } = useAuth();
-  const { isPremium, loading: subLoading } = useSubscription();
+  const {
+    isPremium, isTrialing, trialExpired, trialDaysLeft, loading: subLoading, refetch,
+  } = useSubscription();
   const [filters, setFilters] = useState<FilterValues>({});
   const [loading, setLoading] = useState(false);
-  const [filterCategory, setFilterCategory] = useState<string>("");
   const [activeFilter, setActiveFilter] = useState<string>("All");
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const navigate = useNavigate();
 
   // Auto-load most recent dataset
@@ -84,16 +86,15 @@ const PremiumDashboard = () => {
   const categoricalCols = columns.filter((c) => c.type === "string");
   const dateCols = columns.filter((c) => c.type === "date");
 
-  const activeCatCol = filterCategory || categoricalCols[0]?.name || "";
+  const activeCatCol = categoricalCols[0]?.name || "";
 
-  // Get unique category values for filter pills
   const categoryValues = useMemo(() => {
     if (!activeCatCol) return [];
     const vals = [...new Set(parsedRows.map((r) => String(r[activeCatCol] ?? "Other")))];
     return vals.slice(0, 8);
   }, [parsedRows, activeCatCol]);
 
-  // Apply filters + category pill
+  // Apply both DashboardFilters and category pill filter
   const filteredRows = useMemo(() => {
     let rows = applyFilters(parsedRows, filters);
     if (activeFilter !== "All" && activeCatCol) {
@@ -102,7 +103,6 @@ const PremiumDashboard = () => {
     return rows;
   }, [parsedRows, filters, activeFilter, activeCatCol]);
 
-  // KPI cards
   const kpis = useMemo(() => {
     return numericCols.slice(0, 4).map((col) => {
       const vals = filteredRows.map((r) => Number(r[col.name])).filter((n) => !isNaN(n));
@@ -112,13 +112,11 @@ const PremiumDashboard = () => {
     });
   }, [numericCols, filteredRows]);
 
-  // Area chart: time series with dual Y-axis support
   const areaData = useMemo(() => {
     if (!dateCols[0] || numericCols.length < 1) return [];
     const sorted = [...filteredRows].sort(
       (a, b) => new Date(String(a[dateCols[0].name])).getTime() - new Date(String(b[dateCols[0].name])).getTime()
     );
-    // Group by month
     const grouped: Record<string, Record<string, number>> = {};
     sorted.forEach((r) => {
       const d = new Date(String(r[dateCols[0].name]));
@@ -131,7 +129,6 @@ const PremiumDashboard = () => {
     return Object.entries(grouped).map(([date, vals]) => ({ date, ...vals }));
   }, [filteredRows, dateCols, numericCols]);
 
-  // Donut chart: category distribution
   const donutData = useMemo(() => {
     if (!activeCatCol) return [];
     const groups: Record<string, number> = {};
@@ -142,11 +139,10 @@ const PremiumDashboard = () => {
     return Object.entries(groups).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, value]) => ({ name, value }));
   }, [filteredRows, activeCatCol]);
 
-  // Stacked horizontal bar: category breakdown by another category
   const stackedBarData = useMemo(() => {
     if (categoricalCols.length < 2 || !numericCols[0]) return [];
     const cat1 = categoricalCols[0].name;
-    const cat2 = categoricalCols.length > 1 ? categoricalCols[1].name : cat1;
+    const cat2 = categoricalCols[1]?.name || cat1;
     const num = numericCols[0].name;
     const groups: Record<string, Record<string, number>> = {};
     const subCats = new Set<string>();
@@ -158,9 +154,9 @@ const PremiumDashboard = () => {
       groups[k1][k2] = (groups[k1][k2] || 0) + Number(r[num] || 0);
     });
     const subList = [...subCats].slice(0, 4);
-    return Object.entries(groups).slice(0, 8).map(([name, vals]) => ({ name, ...vals })).map((entry) => {
-      const result: Record<string, unknown> = { name: entry.name };
-      subList.forEach((s) => { result[s] = (entry as any)[s] || 0; });
+    return Object.entries(groups).slice(0, 8).map(([name, vals]) => {
+      const result: Record<string, unknown> = { name };
+      subList.forEach((s) => { result[s] = (vals as any)[s] || 0; });
       return result;
     });
   }, [filteredRows, categoricalCols, numericCols]);
@@ -171,7 +167,6 @@ const PremiumDashboard = () => {
     return [...new Set(filteredRows.map((r) => String(r[cat2] ?? "Other")))].slice(0, 4);
   }, [filteredRows, categoricalCols]);
 
-  // Horizontal bar: by numeric size
   const horizontalBarData = useMemo(() => {
     if (!activeCatCol || !numericCols[0]) return [];
     const groups: Record<string, number> = {};
@@ -190,6 +185,26 @@ const PremiumDashboard = () => {
     );
   }
 
+  // Trial expired — prompt to pay
+  if (trialExpired) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full gap-6 text-center px-4">
+        <div className="h-20 w-20 rounded-full bg-destructive/10 flex items-center justify-center">
+          <Timer className="h-10 w-10 text-destructive" />
+        </div>
+        <h2 className="text-2xl font-display font-bold">Trial Expired</h2>
+        <p className="text-muted-foreground max-w-md">
+          Your 7-day free trial has ended. Upgrade to continue using the Premium Dashboard.
+        </p>
+        <Button onClick={() => setPaymentOpen(true)} className="gap-2">
+          <Crown className="h-4 w-4" /> Upgrade Now — ₹999/year
+        </Button>
+        <PaymentDialog open={paymentOpen} onOpenChange={setPaymentOpen} onSuccess={() => { refetch(); }} />
+      </div>
+    );
+  }
+
+  // Not premium — show locked screen
   if (!isPremium) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-6 text-center px-4">
@@ -200,9 +215,22 @@ const PremiumDashboard = () => {
         <p className="text-muted-foreground max-w-md">
           Unlock the Power BI-style dashboard with KPI cards, interactive filters, donut charts, stacked bars, and time series analysis.
         </p>
-        <Button onClick={() => navigate("/settings")} className="gap-2">
-          <Crown className="h-4 w-4" /> Upgrade to Premium
-        </Button>
+        <div className="flex gap-3 flex-wrap justify-center">
+          <Button
+            variant="outline"
+            onClick={async () => {
+              await supabase.rpc("start_trial" as any);
+              refetch();
+            }}
+            className="gap-2"
+          >
+            <Timer className="h-4 w-4" /> Start 7-Day Free Trial
+          </Button>
+          <Button onClick={() => setPaymentOpen(true)} className="gap-2">
+            <Crown className="h-4 w-4" /> Upgrade Now — ₹999/year
+          </Button>
+        </div>
+        <PaymentDialog open={paymentOpen} onOpenChange={setPaymentOpen} onSuccess={() => { refetch(); }} />
       </div>
     );
   }
@@ -219,31 +247,42 @@ const PremiumDashboard = () => {
 
   return (
     <div className="p-4 sm:p-6 space-y-5 animate-fade-in">
+      {/* Trial banner */}
+      {isTrialing && (
+        <div className="flex items-center justify-between gap-3 p-3 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-900/10">
+          <div className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400">
+            <Timer className="h-4 w-4 flex-shrink-0" />
+            <span><strong>{trialDaysLeft} day{trialDaysLeft !== 1 ? "s" : ""}</strong> left on your free trial</span>
+          </div>
+          <Button size="sm" onClick={() => setPaymentOpen(true)} className="h-7 text-xs gap-1.5 flex-shrink-0">
+            <Crown className="h-3 w-3" /> Upgrade ₹999/yr
+          </Button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground flex items-center gap-2">
             {currentDataset.name}
-            <Badge className="bg-accent text-accent-foreground text-xs">Premium</Badge>
+            <Badge className="bg-accent text-accent-foreground text-xs">
+              {isTrialing ? "Trial" : "Premium"}
+            </Badge>
           </h1>
           <p className="text-xs text-muted-foreground">{currentDataset.row_count} rows · {currentDataset.column_count} columns</p>
         </div>
 
-        {/* Category filter selector */}
+        {/* Category pill filter */}
         {categoricalCols.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">
-              {activeCatCol}
-            </span>
+            <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium">{activeCatCol}</span>
             <div className="flex gap-1.5 flex-wrap">
               <Button
                 size="sm"
                 variant={activeFilter === "All" ? "default" : "outline"}
                 className="h-7 text-xs rounded-full px-3"
                 onClick={() => setActiveFilter("All")}
-              >
-                All
-              </Button>
+              >All</Button>
               {categoryValues.map((val) => (
                 <Button
                   key={val}
@@ -251,14 +290,15 @@ const PremiumDashboard = () => {
                   variant={activeFilter === val ? "default" : "outline"}
                   className="h-7 text-xs rounded-full px-3"
                   onClick={() => setActiveFilter(activeFilter === val ? "All" : val)}
-                >
-                  {val}
-                </Button>
+                >{val}</Button>
               ))}
             </div>
           </div>
         )}
       </div>
+
+      {/* Filter section */}
+      <DashboardFilters filters={filters} setFilters={setFilters} />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -285,30 +325,19 @@ const PremiumDashboard = () => {
         })}
       </div>
 
-      {/* Main charts grid - Power BI style layout */}
+      {/* Main charts grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Donut chart - left */}
         {donutData.length > 0 && (
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-display uppercase tracking-wider">
-                Total by {activeCatCol}
-              </CardTitle>
+              <CardTitle className="text-sm font-display uppercase tracking-wider">Total by {activeCatCol}</CardTitle>
               <p className="text-[10px] text-muted-foreground">Distribution breakdown</p>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
-                  <Pie
-                    data={donutData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={55}
-                    outerRadius={95}
-                    dataKey="value"
-                    label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
-                    labelLine={false}
-                  >
+                  <Pie data={donutData} cx="50%" cy="50%" innerRadius={55} outerRadius={95} dataKey="value"
+                    label={({ percent }) => `${(percent * 100).toFixed(0)}%`} labelLine={false}>
                     {donutData.map((_, j) => <Cell key={j} fill={COLORS[j % COLORS.length]} />)}
                   </Pie>
                   <Tooltip contentStyle={tooltipStyle} />
@@ -323,13 +352,10 @@ const PremiumDashboard = () => {
           </Card>
         )}
 
-        {/* Stacked horizontal bars - middle */}
         {stackedBarData.length > 0 && stackedSubCats.length > 0 && (
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-display uppercase tracking-wider">
-                {numericCols[0]?.name} Breakdown
-              </CardTitle>
+              <CardTitle className="text-sm font-display uppercase tracking-wider">{numericCols[0]?.name} Breakdown</CardTitle>
               <p className="text-[10px] text-muted-foreground">By {categoricalCols[1]?.name || categoricalCols[0]?.name}</p>
             </CardHeader>
             <CardContent>
@@ -348,7 +374,8 @@ const PremiumDashboard = () => {
                   <YAxis dataKey="name" type="category" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} width={70} />
                   <Tooltip contentStyle={tooltipStyle} />
                   {stackedSubCats.map((cat, i) => (
-                    <Bar key={cat} dataKey={cat} stackId="a" fill={COLORS[i % COLORS.length]} radius={i === stackedSubCats.length - 1 ? [0, 3, 3, 0] : undefined} />
+                    <Bar key={cat} dataKey={cat} stackId="a" fill={COLORS[i % COLORS.length]}
+                      radius={i === stackedSubCats.length - 1 ? [0, 3, 3, 0] : undefined} />
                   ))}
                 </BarChart>
               </ResponsiveContainer>
@@ -356,18 +383,11 @@ const PremiumDashboard = () => {
           </Card>
         )}
 
-        {/* Time series area chart - right */}
         {areaData.length > 0 && (
           <Card>
             <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-sm font-display uppercase tracking-wider">
-                    {numericCols[0]?.name} Over Time
-                  </CardTitle>
-                  <p className="text-[10px] text-muted-foreground">Monthly trend</p>
-                </div>
-              </div>
+              <CardTitle className="text-sm font-display uppercase tracking-wider">{numericCols[0]?.name} Over Time</CardTitle>
+              <p className="text-[10px] text-muted-foreground">Monthly trend</p>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={300}>
@@ -377,15 +397,8 @@ const PremiumDashboard = () => {
                   <YAxis tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }} />
                   <Tooltip contentStyle={tooltipStyle} />
                   {numericCols.slice(0, 2).map((col, i) => (
-                    <Area
-                      key={col.name}
-                      type="monotone"
-                      dataKey={col.name}
-                      stroke={COLORS[i]}
-                      fill={COLORS[i]}
-                      fillOpacity={0.12}
-                      strokeWidth={2}
-                    />
+                    <Area key={col.name} type="monotone" dataKey={col.name}
+                      stroke={COLORS[i]} fill={COLORS[i]} fillOpacity={0.12} strokeWidth={2} />
                   ))}
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                 </AreaChart>
@@ -397,13 +410,10 @@ const PremiumDashboard = () => {
 
       {/* Bottom row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Horizontal bar: by size */}
         {horizontalBarData.length > 0 && (
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-display uppercase tracking-wider">
-                Total {numericCols[0]?.name}
-              </CardTitle>
+              <CardTitle className="text-sm font-display uppercase tracking-wider">Total {numericCols[0]?.name}</CardTitle>
               <p className="text-[10px] text-muted-foreground">By {activeCatCol}</p>
             </CardHeader>
             <CardContent>
@@ -422,12 +432,9 @@ const PremiumDashboard = () => {
           </Card>
         )}
 
-        {/* Summary data table */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-display uppercase tracking-wider">
-              Column Summary
-            </CardTitle>
+            <CardTitle className="text-sm font-display uppercase tracking-wider">Column Summary</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-auto max-h-[240px]">
@@ -463,6 +470,8 @@ const PremiumDashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      <PaymentDialog open={paymentOpen} onOpenChange={setPaymentOpen} onSuccess={() => { refetch(); }} />
     </div>
   );
 };
