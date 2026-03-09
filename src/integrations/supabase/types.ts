@@ -194,7 +194,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      toggle_premium: { Args: never; Returns: undefined }
     }
     Enums: {
       subscription_tier: "free" | "premium"

@@ -13,6 +13,7 @@ import Dashboard from "./pages/Dashboard";
 import Visualisation from "./pages/Visualisation";
 import ReadmeGenerator from "./pages/ReadmeGenerator";
 import PdfDownloader from "./pages/PdfDownloader";
+import PremiumDashboard from "./pages/PremiumDashboard";
 import Collaboration from "./pages/Collaboration";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
@@ -61,6 +62,7 @@ const App = () => (
                 }
               >
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/premium-dashboard" element={<PremiumDashboard />} />
                 <Route path="/visualisation" element={<Visualisation />} />
                 <Route path="/readme" element={<ReadmeGenerator />} />
                 <Route path="/pdf" element={<PdfDownloader />} />
