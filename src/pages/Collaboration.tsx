@@ -32,11 +32,11 @@ const CollaborationPage = () => {
       .eq("owner_id", user.id)
       .order("created_at", { ascending: false })
       .then(({ data }) => { if (data) setSentRequests(data); });
-    // Received
+    // Received - query by email since collaborator_id may not be set yet
     supabase
       .from("collaborations")
       .select("*")
-      .eq("collaborator_id", user.id)
+      .eq("collaborator_email", user.email ?? "")
       .order("created_at", { ascending: false })
       .then(({ data }) => { if (data) setReceivedRequests(data); });
   }, [user]);
